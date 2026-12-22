@@ -36,3 +36,7 @@ The test suite runs all published examples plus REPL, phase dump, arguments, str
 ## GitHub Pages consumption
 
 `keellang.github.io` can download `keel-playground-<version>-web.tar.gz` from a tagged release, verify it with `SHA256SUMS.txt`, and publish the extracted `web/` bundle as the Playground site.
+
+## License
+
+MIT + NO CLAUDE License (MITNC-1.0, `LicenseRef-MITNC-1.0`) — see [LICENSE](LICENSE).
