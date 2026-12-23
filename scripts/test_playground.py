@@ -8,7 +8,7 @@ def static_checks():
     for n in names: assert (ROOT/"web"/n).is_file(), f"missing web/{n}"
     assert "js_of_ocaml" not in (ROOT/"web/keel_compiler.js").read_text()
     leaks=re.findall(rb"(?:/(?:Users|home|mnt|srv|root|opt|var|tmp)/|[A-Za-z]:[/\\])[A-Za-z0-9_./\\-]+\.keel", (ROOT/"web/keel_compiler.wasm").read_bytes()); assert not leaks, leaks[0]
-    assert (ROOT/"web/keel_wasm_host.mjs").read_text()==(ROOT.parent/"keel-lang/runtime/keel_wasm_host.mjs").read_text().replace("`r`n","`n"); return 4
+    assert (ROOT/"web/keel_wasm_host.mjs").read_text(encoding="utf-8")==(ROOT.parent/"keel-lang/runtime/keel_wasm_host.mjs").read_text(encoding="utf-8").replace("\r\n","\n"); return 4
 def node_checks():
     node=shutil.which("node"); assert node, "node required"
     script=r'''

@@ -28,5 +28,5 @@ def main():
         leaks=sorted(set(m.decode("ascii","replace") for m in re.findall(rb"(?:/(?:Users|home|mnt|srv|root|opt|var|tmp)/|[A-Za-z]:[/\\])[A-Za-z0-9_./\\-]+\.keel", wasm.read_bytes())))
         if leaks: raise SystemExit(f"error: WASM leaks absolute .keel paths: {leaks[0]}")
         shutil.copy2(wasm, ROOT/"web/keel_compiler.wasm")
-    host=(ROOT.parent/"keel-lang/runtime/keel_wasm_host.mjs").read_text().replace("`r`n","`n"); (ROOT/"web/keel_wasm_host.mjs").write_text(host, encoding="utf-8", newline="`n"); print("built web/keel_compiler.wasm"); return 0
+    host=(ROOT.parent/"keel-lang/runtime/keel_wasm_host.mjs").read_text(encoding="utf-8").replace("\r\n","\n"); (ROOT/"web/keel_wasm_host.mjs").write_text(host, encoding="utf-8", newline="\n"); print("built web/keel_compiler.wasm"); return 0
 if __name__ == "__main__": raise SystemExit(main())
