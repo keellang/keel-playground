@@ -1,0 +1,9 @@
+[package]
+name = "keel_playground_compiler"
+version = "1.0.0"
+src_dir = "src"
+entry = "main"
+
+[dependencies]
+std = { builtin = "std" }
+keel_compiler = { path = "../../keel-lang/compiler" }
