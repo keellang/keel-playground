@@ -22,9 +22,9 @@ def main():
     runtime=Path(env["KEEL_RUNTIME_DIR"])
     with tempfile.TemporaryDirectory(prefix="keel-playground-") as tmp:
         ll=Path(tmp)/"playground.ll"; wasm=Path(tmp)/"keel_compiler.wasm"
-        subprocess.run([keel,"--target","wasm32-wasip1","--emit-llvm",str(ll),"--project",str(ROOT/"compiler")], cwd=ROOT, env=env, check=True)
+        subprocess.run([keel,"--target","wasm32-wasip1","--emit-llvm",str(ll),"--project",str(ROOT/"compiler")], cwd=ROOT, env=env, timeout=600, check=True)
         rc=sorted(p for p in runtime.glob("*.c") if not p.name.startswith("test_") and p.name != "keel_cabi.c")
-        subprocess.run([str(clang),"--target=wasm32-wasip1",f"--sysroot={sysroot}","-std=c11","-Os",f"-ffile-prefix-map={ROOT}=.","-Wno-override-module","-Wno-unused-command-line-argument","-Wl,--strip-all","-I",str(runtime),str(ll),*map(str,rc),"-o",str(wasm),"-lm"], cwd=ROOT, check=True)
+        subprocess.run([str(clang),"--target=wasm32-wasip1",f"--sysroot={sysroot}","-std=c11","-Os",f"-ffile-prefix-map={ROOT}=.","-Wno-override-module","-Wno-unused-command-line-argument","-Wl,--strip-all","-I",str(runtime),str(ll),*map(str,rc),"-o",str(wasm),"-lm"], cwd=ROOT, timeout=600, check=True)
         leaks=sorted(set(m.decode("ascii","replace") for m in re.findall(rb"(?:/(?:Users|home|mnt|srv|root|opt|var|tmp)/|[A-Za-z]:[/\\])[A-Za-z0-9_./\\-]+\.keel", wasm.read_bytes())))
         if leaks: raise SystemExit(f"error: WASM leaks absolute .keel paths: {leaks[0]}")
         shutil.copy2(wasm, ROOT/"web/keel_compiler.wasm")

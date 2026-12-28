@@ -6,7 +6,7 @@ ROOT=Path(__file__).resolve().parents[1]
 def static_checks():
     names="index.html app.js worker.js stages.js examples.js highlight.js style.css cm6.mjs favicon.svg keel_compiler.js keel_wasm_host.mjs keel_compiler.wasm".split()
     for n in names: assert (ROOT/"web"/n).is_file(), f"missing web/{n}"
-    assert "js_of_ocaml" not in (ROOT/"web/keel_compiler.js").read_text()
+    assert "js_of_ocaml" not in (ROOT/"web/keel_compiler.js").read_text(encoding="utf-8")
     leaks=re.findall(rb"(?:/(?:Users|home|mnt|srv|root|opt|var|tmp)/|[A-Za-z]:[/\\])[A-Za-z0-9_./\\-]+\.keel", (ROOT/"web/keel_compiler.wasm").read_bytes()); assert not leaks, leaks[0]
     assert (ROOT/"web/keel_wasm_host.mjs").read_text(encoding="utf-8")==(ROOT.parent/"keel-lang/runtime/keel_wasm_host.mjs").read_text(encoding="utf-8").replace("\r\n","\n"); return 4
 def node_checks():
@@ -21,5 +21,5 @@ for(const ph of ["tokens","ast","desugar","ir","wat","llvm"]){const r=JSON.parse
 const entry=JSON.parse(KeelCompiler.compile("playground.keel",EXAMPLES.find(e=>e.id==="v04a_entrypoint").code));const args=await runKeelWasm(Buffer.from(entry.wasmBase64,"base64"),{args:["--json","keel"]});assert.equal(args.value,"\"args(2): --json, keel\"");count++;
 const stream=JSON.parse(KeelCompiler.compile("stream.keel",'fn main() -> Result[Unit, String] / IO { io.println("hi")?; io.eprintln("err")?; let s = io.read_stdin()?; io.println(s) }'));assert.ok(stream.ok);assert.deepEqual(await runKeelWasm(Buffer.from(stream.wasmBase64,"base64"),{stdin:"in\r\n"}),{status:"ok",value:".Ok(unit)",trace:[],output:[["stdout","hi\n"],["stderr","err\n"],["stdout","in\r\n\n"]],dbg:[]});count++;console.log(JSON.stringify({checks:count}));
 '''
-    r=subprocess.run([node,"--input-type=module","-e",script],cwd=ROOT,text=True,capture_output=True,check=True); print(r.stdout.strip().splitlines()[-1]); return json.loads(r.stdout.strip().splitlines()[-1])["checks"]
+    r=subprocess.run([node,"--input-type=module","-e",script],cwd=ROOT,text=True,encoding="utf-8",capture_output=True,timeout=180,check=True); print(r.stdout.strip().splitlines()[-1]); return json.loads(r.stdout.strip().splitlines()[-1])["checks"]
 if __name__=="__main__": print(f"playground checks passed: {static_checks()+node_checks()}")
